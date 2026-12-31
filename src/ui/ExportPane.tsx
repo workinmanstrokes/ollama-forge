@@ -27,7 +27,7 @@ export function ExportPane({ project, files }: { project: Project; files: Projec
     try {
       const palette = project.plan?.palette?.length ? project.plan.palette : EMBER_PALETTE;
       const [icon192, icon512] = await Promise.all([rasterIcon(192, palette), rasterIcon(512, palette)]);
-      const shell = pwaShell(project.name, palette[1] ?? "#ff6a2c", palette[0] ?? "#140e12");
+      const shell = pwaShell(project.name, palette[1] ?? "#ff6a2c", palette[0] ?? "#140e12", files.map((file) => file.path));
       const packed = files.map((file) => file.path === "index.html" ? { ...file, content: injectPwa(file.content) } : file);
       const bytes = zipTextFiles(packed, [
         { path: "manifest.webmanifest", data: strToU8(shell.manifest) },

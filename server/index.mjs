@@ -157,9 +157,18 @@ export function createForgeServer(options = {}) {
       if (req.method === "POST" && url.pathname === "/api/export-apk") {
         const payload = JSON.parse((await readBody(req, 64_000)).toString("utf8") || "{}");
         const id = String(payload.id || "");
-        const folder = path.join(projects, id);
+        if (!/^[a-zA-Z0-9_-]{1,80}$/.test(id)) {
+          send(res, 400, JSON.stringify({ error: "Invalid project id." }));
+          return;
+        }
+        const folder = path.resolve(projects, id);
+        const relative = path.relative(projects, folder);
+        if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) {
+          send(res, 400, JSON.stringify({ error: "Invalid project id." }));
+          return;
+        }
         const home = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT || "";
-        if (!id || !fs.existsSync(folder)) {
+        if (!fs.existsSync(folder)) {
           send(res, 404, JSON.stringify({ error: "Save the project to the PC before building an APK." }));
           return;
         }

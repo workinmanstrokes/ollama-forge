@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
+import { pathToFileURL } from "node:url";
 
 export function sdkHome() {
   return process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT || "";
@@ -48,7 +49,7 @@ async function main() {
   console.log("Debug APK: android/app/build/outputs/apk/debug/app-debug.apk");
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file://${path.resolve(process.argv[1])}`).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   main().catch((error) => {
     console.error(error.message || error);
     process.exit(1);

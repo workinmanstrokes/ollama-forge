@@ -29,7 +29,12 @@ export function downloadBytes(data: Uint8Array, filename: string, type: string) 
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
-export function pwaShell(title: string, theme: string, background: string): { manifest: string; sw: string } {
+export function pwaShell(
+  title: string,
+  theme: string,
+  background: string,
+  filePaths: string[] = ["index.html"],
+): { manifest: string; sw: string } {
   const manifest = {
     name: title,
     short_name: title.slice(0, 18),
@@ -42,8 +47,13 @@ export function pwaShell(title: string, theme: string, background: string): { ma
       { src: "icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
     ],
   };
+  const precache = new Set(["./", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"]);
+  for (const raw of filePaths) {
+    const clean = safeRelPath(raw);
+    if (clean) precache.add(`./${clean}`);
+  }
   const sw = `const CACHE = "forge-export-v1";
-const FILES = ["./", "./index.html", "./styles.css", "./main.js", "./checks.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
+const FILES = ${JSON.stringify([...precache])};
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)));
 });
